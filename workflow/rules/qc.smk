@@ -85,6 +85,16 @@ rule multiqc:
             os.path.join(config["out_dir"], "mapped/{sample}_Log.final.out"),
             sample=get_sample_ids,
         ),
+        star_logs_mirna=(
+            expand(
+                os.path.join(
+                    config["out_dir"], "mapped_mirna/{sample}_mirna_Log.final.out"
+                ),
+                sample=get_sample_ids,
+            )
+            if MIRNA_FIRST
+            else []
+        ),
         star=expand(
             os.path.join(config["out_dir"], "mapped/{sample}_Solo.out"),
             sample=get_sample_ids,
@@ -119,6 +129,7 @@ rule multiqc:
             {input.mirtrace} \
             {input.stats} \
             {input.star_logs} \
+            {input.star_logs_mirna} \
             {input.star} \
             {input.mirtop_stats} \
             {input.coverage_mqc} \

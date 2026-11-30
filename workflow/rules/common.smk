@@ -10,6 +10,26 @@ PRIMARY_STAR_FEATURE = (
     str(config.get("star", {}).get("features", "GeneFull")).split() or ["GeneFull"]
 )[0]
 
+# optional mature-miRNA-first STARsolo pass: reads assigned to a mature miRNA
+# are counted there and removed before the genome STARsolo pass
+MIRNA_FIRST = str(config.get("star", {}).get("mirna_first", False)).lower() == "true"
+if MIRNA_FIRST and not str(config.get("star", {}).get("mirna_index", "")).strip():
+    raise ValueError("star.mirna_first is enabled but star.mirna_index is not set.")
+
+
+def get_genome_starsolo_read(wildcards, read):
+    """
+    input reads for the genome STARsolo pass: trimmed reads, or the reads left
+    after removing mature-miRNA-assigned reads when star.mirna_first is enabled
+    """
+    if MIRNA_FIRST:
+        return os.path.join(
+            config["out_dir"], f"mapped_mirna/{wildcards.sample}_{read}_filtered.fastq.gz"
+        )
+    return os.path.join(
+        config["out_dir"], f"trimmed/{wildcards.sample}_{read}_trimmed.fastq.gz"
+    )
+
 
 def get_sample_ids(wildcards):
     ckpt = checkpoints.parse_demux.get()

@@ -29,6 +29,11 @@ cutadapt:
 
 star:
     features: "GeneFull"
+    # optional first STARsolo pass: count mature miRNAs, then map only the
+    # remaining (not mature-miRNA-assigned) reads with the genome index above
+    mirna_first: false
+    # STAR genome index built with a mature-miRNA-only GTF (genome coordinates)
+    mirna_index: ""
 
 mirtrace:
     enabled: true

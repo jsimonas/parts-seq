@@ -157,4 +157,13 @@ rule all:
             if str(config.get("coverage", {}).get("enabled", False)).lower() == "true"
             else []
         ),
+        (
+            expand(
+                "{param}/mapped_mirna/{sample}_mirna_Solo.out",
+                sample=get_sample_ids,
+                param=config["out_dir"],
+            )
+            if MIRNA_FIRST
+            else []
+        ),
         os.path.join(config["out_dir"], "qc/multiqc_report.html"),

@@ -76,6 +76,26 @@ In this mode, `run_dir`, `sample_sheet`, and `sequencer` are not required.
 
 Before running the workflow, prepare the [STAR](https://github.com/alexdobin/STAR) index using the genomes and their corresponding annotations of interest.
 
+### Mature miRNA first STARsolo pass (`star.mirna_first`)
+
+Optionally, reads can first be quantified against mature miRNAs, and only the
+remaining reads are passed to the genome STARsolo run. This keeps mature miRNA
+reads from being counted again under host genes or precursors.
+
+```
+star:
+    features: "GeneFull"
+    mirna_first: true
+    mirna_index: /path/to/star_index_mature_mirna/
+```
+
+`mirna_index` is a STAR index of the same genome, built with a GTF containing
+only mature miRNAs (genome coordinates). Outputs are written to
+`{out_dir}/mapped_mirna/`: the mature miRNA count matrix
+(`{sample}_mirna_Solo.out/Gene`), the list of removed read names, and the filtered
+FASTQs used as input for the genome STARsolo run (`{out_dir}/mapped/`). The
+mirtop branch is not affected by this option.
+
 ### Requirements
 
 * `snakemake>≥6.3.0`
