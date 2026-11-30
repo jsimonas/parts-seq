@@ -18,7 +18,8 @@ rule starsolo_mirna:
         index=config.get("star", {}).get("mirna_index", ""),
     output:
         bam=os.path.join(
-            config["out_dir"], "mapped_mirna/{sample}_mirna_Aligned.sortedByCoord.out.bam"
+            config["out_dir"],
+            "mapped_mirna/{sample}_mirna_Aligned.sortedByCoord.out.bam",
         ),
         solo_dir=directory(
             os.path.join(config["out_dir"], "mapped_mirna/{sample}_mirna_Solo.out")
@@ -77,7 +78,8 @@ rule filter_mirna_reads:
     """
     input:
         bam=os.path.join(
-            config["out_dir"], "mapped_mirna/{sample}_mirna_Aligned.sortedByCoord.out.bam"
+            config["out_dir"],
+            "mapped_mirna/{sample}_mirna_Aligned.sortedByCoord.out.bam",
         ),
         cdna_read=os.path.join(
             config["out_dir"], "trimmed/{sample}_cdna_trimmed.fastq.gz"
@@ -90,7 +92,9 @@ rule filter_mirna_reads:
         cdna_read=os.path.join(
             config["out_dir"], "mapped_mirna/{sample}_cdna_filtered.fastq.gz"
         ),
-        bc_read=os.path.join(config["out_dir"], "mapped_mirna/{sample}_bc_filtered.fastq.gz"),
+        bc_read=os.path.join(
+            config["out_dir"], "mapped_mirna/{sample}_bc_filtered.fastq.gz"
+        ),
     threads: config.get("threads", 4)
     log:
         os.path.join(config["out_dir"], "logs/filter_mirna_reads_{sample}.log"),

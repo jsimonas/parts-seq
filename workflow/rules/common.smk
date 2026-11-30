@@ -24,7 +24,8 @@ def get_genome_starsolo_read(wildcards, read):
     """
     if MIRNA_FIRST:
         return os.path.join(
-            config["out_dir"], f"mapped_mirna/{wildcards.sample}_{read}_filtered.fastq.gz"
+            config["out_dir"],
+            f"mapped_mirna/{wildcards.sample}_{read}_filtered.fastq.gz",
         )
     return os.path.join(
         config["out_dir"], f"trimmed/{wildcards.sample}_{read}_trimmed.fastq.gz"
