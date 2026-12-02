@@ -79,7 +79,8 @@ def bin_coverage(cov_path, feat_path, sample, nbins, flank, flank_bins):
         )
         dn = d[d["pos"] > d["length"]].copy()
         dn["bin_local"] = np.clip(
-            ((dn["pos"].to_numpy() - dn["length"].to_numpy() - 1) * flank_bins) // flank,
+            ((dn["pos"].to_numpy() - dn["length"].to_numpy() - 1) * flank_bins)
+            // flank,
             0,
             flank_bins - 1,
         )
@@ -115,9 +116,7 @@ def slugify(s):
     return re.sub(r"[^A-Za-z0-9]+", "_", str(s)).strip("_") or "unknown"
 
 
-def write_mqc_linegraph(
-    path, biotype, wide, nbins, flank_bins, zscore_by, n_features
-):
+def write_mqc_linegraph(path, biotype, wide, nbins, flank_bins, zscore_by, n_features):
     """MultiQC custom-content linegraph as YAML (numeric x-keys preserved)."""
     plot_id = f"metagene_coverage_{slugify(biotype)}"
     desc = (
@@ -142,7 +141,7 @@ def write_mqc_linegraph(
         "pconfig:",
         f"    id: '{plot_id}'",
         f"    title: 'Metagene coverage: {biotype}'",
-        '    xlab: "bin (5\' -> 3\')"',
+        "    xlab: \"bin (5' -> 3')\"",
         "    ylab: 'mean z-score'",
         f"    xmin: {int(xmin)}",
         f"    xmax: {int(xmax)}",
@@ -165,7 +164,7 @@ def write_mqc_linegraph(
                 continue
             lines.append(f"        {int(x)}: {float(y):.6g}")
 
-    with open(path, "w") as fh:
+    with open(path, "w", encoding="utf-8") as fh:
         fh.write("\n".join(lines) + "\n")
 
 
@@ -184,7 +183,7 @@ def main(
     log_path,
 ):
     os.makedirs(mqc_dir, exist_ok=True)
-    with open(log_path, "w") as log:
+    with open(log_path, "w", encoding="utf-8") as log:
         log.write(
             f"nbins={nbins} flank={flank} flank_bins={flank_bins} "
             f"zscore_by={zscore_by}\n"
@@ -225,7 +224,9 @@ def main(
                 else np.arange(nbins)
             )
             wide = wide.reindex(columns=axis)
-            out = os.path.join(mqc_dir, f"metagene_coverage_{slugify(biotype)}_mqc.yaml")
+            out = os.path.join(
+                mqc_dir, f"metagene_coverage_{slugify(biotype)}_mqc.yaml"
+            )
             write_mqc_linegraph(
                 out,
                 biotype=biotype,
@@ -235,9 +236,7 @@ def main(
                 zscore_by=zscore_by,
                 n_features=int(sub["n_features"].max()),
             )
-            log.write(
-                f"wrote {out} ({wide.shape[0]} samples x {wide.shape[1]} bins)\n"
-            )
+            log.write(f"wrote {out} ({wide.shape[0]} samples x {wide.shape[1]} bins)\n")
 
 
 if __name__ == "__main__":

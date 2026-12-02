@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 import os
 import re
-import pandas as pd
 from io import StringIO
+
+import pandas as pd
 
 # pylint: disable=undefined-variable
 
@@ -11,10 +12,11 @@ solo_dir = snakemake.input.solo_dir
 feature = snakemake.params.feature
 output_files = snakemake.output
 
+
 def modify_summary(content):
     df = pd.read_csv(StringIO(content), header=None)
     df = df.transpose()
-    new_header = ['Sample Name'] + df.iloc[0, 1:].tolist()
+    new_header = ["Sample Name"] + df.iloc[0, 1:].tolist()
     new_values = [sample] + df.iloc[1, 1:].tolist()
     df.columns = new_header
     df = pd.DataFrame([new_values], columns=new_header)
@@ -31,8 +33,8 @@ def modify_stats(content):
     lines = content.strip().splitlines()
     processed = []
     for line in lines:
-        line = re.sub(r'^\s+', '', line)
-        line = re.sub(r'\s+', '\t', line)
+        line = re.sub(r"^\s+", "", line)
+        line = re.sub(r"\s+", "\t", line)
         processed.append(line)
     return "\n".join(processed) + "\n"
 
@@ -46,7 +48,7 @@ file_map = {
 }
 
 for inpath, (modifier, outpath) in file_map.items():
-    with open(inpath, "r") as infile:
+    with open(inpath, "r", encoding="utf-8") as infile:
         content = infile.read()
-    with open(outpath, "w") as outfile:
+    with open(outpath, "w", encoding="utf-8") as outfile:
         outfile.write(modifier(content))

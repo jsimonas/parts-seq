@@ -22,15 +22,15 @@ rule collapse_reads:
         """
         set -euo pipefail
         tmpdir=$(mktemp -d)
+        trap 'rm -rf "$tmpdir"' EXIT
 
         seqcluster collapse \
             -f {input.R2_trimmed} \
-            -o $tmpdir \
+            -o "$tmpdir" \
             &> {log}
 
         gzip -c "$tmpdir/{wildcards.sample}_cdna_trimmed_trimmed.fastq" \
             > {output.R2_collapsed}
-        rm -rf "$tmpdir"
         """
 
 
@@ -73,7 +73,7 @@ rule star_index_hairpin:
     shell:
         """
         set -euo pipefail
-        
+
         STAR \
             --runMode genomeGenerate \
             --runThreadN {threads} \
@@ -111,9 +111,9 @@ rule star_align_hairpin:
     shell:
         """
         set -euo pipefail
-        
+
         ulimit -n 65535
-        
+
         STAR \
             --genomeDir {input.hairpin_idx} \
             --readFilesIn {input.R2_collapsed} \
@@ -121,7 +121,6 @@ rule star_align_hairpin:
             --outFileNamePrefix {params.out_prefix} \
             --readFilesCommand zcat \
             --runDirPerm All_RWX \
-            --outReadsUnmapped Fastx \
             --outSAMtype BAM SortedByCoordinate \
             --limitBAMsortRAM {params.limit_ram} \
             --outSAMattributes NH HI nM AS MD \
@@ -163,24 +162,27 @@ rule mirtop:
     shell:
         """
         set -euo pipefail
-    
-        mkdir -p $(dirname {output.gff})/log
-    
+
+        # per-job temp dirs: mirtop also writes shared files (mirtop.gff, log/)
+        # into --out, which would race between samples in one directory
+        GFF_TMP=$(mktemp -d -t mirtop_gff_XXXXXX)
+        TMP_DIR=$(mktemp -d -t mirtop_XXXXXX)
+        trap 'rm -rf "$GFF_TMP" "$TMP_DIR"' EXIT
+
         mirtop gff \
             {params.sps_flag} \
             --hairpin {input.hairpin_fa} \
             --gtf {input.mirna_gtf} \
-            --out $(dirname {output.gff}) \
+            --out "$GFF_TMP" \
             {input.hairpin_bam} > {log} 2>&1
 
-        TMP_DIR=$(mktemp -d -t mirtop_XXXXXX)
-    
+        mv "$GFF_TMP"/$(basename {input.hairpin_bam} .bam).gff {output.gff}
+
         mirtop stats --out "$TMP_DIR" \
             {output.gff} >> {log} 2>&1
-    
+
         mv "$TMP_DIR/mirtop_stats.txt" {output.stats_text}
         mv "$TMP_DIR/mirtop_stats.log" {output.stats_json}
-        rm -rf "$TMP_DIR"
         """
 
 
@@ -220,9 +222,9 @@ rule starsolo_align_hairpin:
     shell:
         """
         set -euo pipefail
-        
+
         ulimit -n 65535
-        
+
         STAR \
             --genomeDir {input.hairpin_idx} \
             --readFilesIn {input.cdna_read} {input.bc_read} \
@@ -231,7 +233,6 @@ rule starsolo_align_hairpin:
             --outFileNamePrefix {params.out_prefix} \
             --readFilesCommand zcat \
             --runDirPerm All_RWX \
-            --outReadsUnmapped Fastx \
             --outSAMtype BAM SortedByCoordinate \
             --limitBAMsortRAM {params.limit_ram} \
             --outSAMattributes NH HI nM AS MD CB CR UB UR \
@@ -251,13 +252,13 @@ rule starsolo_align_hairpin:
             --soloUMIdedup NoDedup \
             --soloCellReadStats Standard \
             --soloCBmatchWLtype EditDist_2 &> {log}
-    
+
         """
 
 
 rule deduplicate_reads:
     """
-    deduplicate hairpin aligned bam file using umi-tools and add _x1 suffix to read names for mirtop.
+    deduplicate hairpin aligned bam file by cell barcode and UMI (pysam) and add _x1 suffix to read names for mirtop.
     """
     input:
         bam=os.path.join(
@@ -319,9 +320,9 @@ checkpoint split_bam_by_barcode:
         N_CB=$(wc -l < "{output.barcode_list}")
 
         ulimit -n $(( N_CB > 1000 ? N_CB + 50 : 1024 ))
-        
+
         samtools view -u -U "{output.split_dir}/invalid_barcodes.bam" -D "CB:{output.barcode_list}" "{input.bam}" \
-        | samtools split -d CB -M $N_CB -f "{output.split_dir}/%!.bam" -
+        | samtools split -d CB -M $(( N_CB > 0 ? N_CB : 1 )) -f "{output.split_dir}/%!.bam" -
 
         """
 
@@ -349,27 +350,25 @@ rule mirtop_counts_per_barcode:
         "../envs/mirtop.yaml"
     shell:
         """
-        set -e
-                
+        set -euo pipefail
+
         GFF_TMP=$(mktemp -d -t mirtop_gff_XXXXXX)
-        
+        TMP_DIR=$(mktemp -d -t mirtop_XXXXXX)
+        trap 'rm -rf "$GFF_TMP" "$TMP_DIR"' EXIT
+
         mirtop gff --hairpin {input.hairpin_fa} \
             --gtf {input.mirna_gtf} \
             {params.sps_flag} \
             --out "$GFF_TMP" \
             {input.bam} > {log} 2>&1
-            
-        mv "$GFF_TMP"/$(basename {input.bam} .bam).gff {output.gff}
-        rm -rf "$GFF_TMP"
 
-        TMP_DIR=$(mktemp -d -t mirtop_XXXXXX)
-        
+        mv "$GFF_TMP"/$(basename {input.bam} .bam).gff {output.gff}
+
         mirtop counts --gtf {input.mirna_gtf} \
                       --gff {output.gff} \
                       --out "$TMP_DIR" >> {log} 2>&1
-        
+
         mv "$TMP_DIR/{wildcards.cb}.tsv" {output.tsv}
-        rm -rf "$TMP_DIR"
         """
 
 

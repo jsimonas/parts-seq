@@ -75,7 +75,8 @@ elif RUN_MODE == "bcl":
 
     rule merge_fastq:
         """
-        merge R1 and R2 into something and copies R3, depending on sequencer
+        merges R2 (reverse-complemented for nextseq) and R1 into the barcode read
+        and copies R3 as the cDNA read
         """
         input:
             r1=lambda w: get_fastqs_for_sample(w)["r1"],

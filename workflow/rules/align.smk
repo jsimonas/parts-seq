@@ -15,7 +15,7 @@ rule starsolo_mirna:
         bc_read=os.path.join(config["out_dir"], "trimmed/{sample}_bc_trimmed.fastq.gz"),
         bc_1="assets/barcodes/bc1_list.txt",
         bc_2="assets/barcodes/bc2_list.txt",
-        index=config.get("star", {}).get("mirna_index", ""),
+        index=config.get("star", {}).get("mirna_index") or [],
     output:
         bam=os.path.join(
             config["out_dir"],
@@ -164,7 +164,6 @@ rule starsolo:
             --outFileNamePrefix {params.out_prefix} \
             --readFilesCommand zcat \
             --runDirPerm All_RWX \
-            --outReadsUnmapped Fastx \
             --outSAMtype BAM SortedByCoordinate \
             --limitBAMsortRAM {params.limit_ram} \
             --outSAMattributes NH HI nM AS CR UR CB UB sS sQ sM GX GN \

@@ -21,6 +21,6 @@ for root, dirs, files in os.walk(scan_dir):
             sample_name_set.add(m.group(1))
 
 samples = sorted(sample_name_set)
-with open(output_file, "w") as outF:
+with open(output_file, "w", encoding="utf-8") as outF:
     for s in samples:
         outF.write(s + "\n")

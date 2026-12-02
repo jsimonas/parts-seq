@@ -47,7 +47,7 @@ def read_gene_features(gtf_path):
 
 
 def main(bam_path, gtf_path, flank, cov_out, features_out, log_path):
-    with open(log_path, "w") as log:
+    with open(log_path, "w", encoding="utf-8") as log:
         log.write(f"reading GTF: {gtf_path}\n")
         log.write(f"flank: {flank} bp\n")
         feats = list(read_gene_features(gtf_path))

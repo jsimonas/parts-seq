@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-import sys
 
 # pylint: disable=undefined-variable
+
 
 def parse_fasta(path):
     seqs = {}
     cur = None
-    with open(path, "r") as fh:
+    with open(path, "r", encoding="utf-8") as fh:
         for line in fh:
             line = line.rstrip("\n")
             if not line:
@@ -30,8 +30,9 @@ def parse_fasta(path):
                 seqs[cur] += line.strip()
     return seqs
 
+
 def write_gtf(path, seqs):
-    with open(path, "w") as out:
+    with open(path, "w", encoding="utf-8") as out:
         for seqname, seq in seqs.items():
             if not seq:
                 continue
@@ -46,25 +47,78 @@ def write_gtf(path, seqs):
                 return "; ".join(f'{k} "{v}"' for k, v in d.items()) + ";"
 
             # gene
-            out.write("\t".join([
-                seqname, "fasta2gtf", "gene",
-                str(start), str(end), ".", ".", ".",
-                attrs({"gene_id": gene_id, "gene_name": gene_id, "gene_biotype": "miRNA"})
-            ]) + "\n")
+            out.write(
+                "\t".join(
+                    [
+                        seqname,
+                        "fasta2gtf",
+                        "gene",
+                        str(start),
+                        str(end),
+                        ".",
+                        ".",
+                        ".",
+                        attrs(
+                            {
+                                "gene_id": gene_id,
+                                "gene_name": gene_id,
+                                "gene_biotype": "miRNA",
+                            }
+                        ),
+                    ]
+                )
+                + "\n"
+            )
 
             # transcript
-            out.write("\t".join([
-                seqname, "fasta2gtf", "transcript",
-                str(start), str(end), ".", ".", ".",
-                attrs({"gene_id": gene_id, "transcript_id": transcript_id, "gene_name": gene_id, "gene_biotype": "miRNA"})
-            ]) + "\n")
+            out.write(
+                "\t".join(
+                    [
+                        seqname,
+                        "fasta2gtf",
+                        "transcript",
+                        str(start),
+                        str(end),
+                        ".",
+                        ".",
+                        ".",
+                        attrs(
+                            {
+                                "gene_id": gene_id,
+                                "transcript_id": transcript_id,
+                                "gene_name": gene_id,
+                                "gene_biotype": "miRNA",
+                            }
+                        ),
+                    ]
+                )
+                + "\n"
+            )
 
             # exon
-            out.write("\t".join([
-                seqname, "fasta2gtf", "exon",
-                str(start), str(end), ".", ".", ".",
-                attrs({"gene_id": gene_id, "transcript_id": transcript_id, "exon_number": "1", "gene_biotype": "miRNA"})
-            ]) + "\n")
+            out.write(
+                "\t".join(
+                    [
+                        seqname,
+                        "fasta2gtf",
+                        "exon",
+                        str(start),
+                        str(end),
+                        ".",
+                        ".",
+                        ".",
+                        attrs(
+                            {
+                                "gene_id": gene_id,
+                                "transcript_id": transcript_id,
+                                "exon_number": "1",
+                                "gene_biotype": "miRNA",
+                            }
+                        ),
+                    ]
+                )
+                + "\n"
+            )
 
 
 fasta = snakemake.input[0]

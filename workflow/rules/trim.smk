@@ -27,7 +27,7 @@ rule trim_reads:
     shell:
         """
         set -euo pipefail
-        
+
         cutadapt \
             -u {params.trim_5p} \
             -a A{{8}} \

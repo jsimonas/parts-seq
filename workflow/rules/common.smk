@@ -1,8 +1,5 @@
 import os
-import re
 import glob
-import pandas as pd
-from snakemake.utils import validate
 
 
 # reference a single feature subdir if multiple

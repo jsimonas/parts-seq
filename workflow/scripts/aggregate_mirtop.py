@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-import pandas as pd
-import scipy.sparse as sp
-import scipy.io as io
 import gzip
 import os
 
+import pandas as pd
+import scipy.sparse as sp
+from scipy import io
+
 # pylint: disable=undefined-variable
+
 
 def read_barcode_counts(tsv_file, barcode):
     # completely empty file -> "No columns to parse from file"
@@ -26,14 +28,14 @@ def read_barcode_counts(tsv_file, barcode):
 
 def _guess_database(gff_path):
     database = None
-    with open(gff_path) as fh:
+    with open(gff_path, encoding="utf-8") as fh:
         for line in fh:
             if not line.startswith("#"):
                 break
             if "miRBase" in line:
-                database = line[line.find("miRBase"):].strip().replace(" ", "")
+                database = line[line.find("miRBase") :].strip().replace(" ", "")
             elif "MirGeneDB" in line:
-                database = line[line.find("MirGeneDB"):].strip().replace(" ", "")
+                database = line[line.find("MirGeneDB") :].strip().replace(" ", "")
             elif "microRNAs" in line:
                 database = line.strip().split()[1]
     return database
@@ -51,7 +53,7 @@ def read_reference_mirnas(gff_path):
     database = _guess_database(gff_path) or ""
     prefer_id = "MirGeneDB" in database
     names, seen = [], set()
-    with open(gff_path) as fh:
+    with open(gff_path, encoding="utf-8") as fh:
         for line in fh:
             if line.startswith("#") or not line.strip():
                 continue
@@ -104,7 +106,9 @@ try:
     matrix = detected.reindex(index=full_index).fillna(0).astype("int64")
 
     n_features, n_barcodes = matrix.shape
-    n_detected_features = int((matrix.values.sum(axis=1) > 0).sum()) if n_features else 0
+    n_detected_features = (
+        int((matrix.values.sum(axis=1) > 0).sum()) if n_features else 0
+    )
 
     if n_features:
         sparse_matrix = sp.csr_matrix(matrix.values)
@@ -116,27 +120,35 @@ try:
         io.mmwrite(f, sparse_matrix, comment="", field="integer")
 
     # write features.tsv.gz
-    features_df = pd.DataFrame({
-        "gene_id": matrix.index,
-        "gene_name": matrix.index,
-        "feature_type": "miRNA",
-    })
+    features_df = pd.DataFrame(
+        {
+            "gene_id": matrix.index,
+            "gene_name": matrix.index,
+            "feature_type": "miRNA",
+        }
+    )
     features_df.to_csv(
-        snakemake.output.features, sep="\t", header=False, index=False,
+        snakemake.output.features,
+        sep="\t",
+        header=False,
+        index=False,
         compression="gzip",
     )
 
     # write barcodes.tsv.gz
     barcodes_df = pd.DataFrame(matrix.columns)
     barcodes_df.to_csv(
-        snakemake.output.barcodes, sep="\t", header=False, index=False,
+        snakemake.output.barcodes,
+        sep="\t",
+        header=False,
+        index=False,
         compression="gzip",
     )
 
     denom = n_features * n_barcodes
     sparsity = (1 - sparse_matrix.nnz / denom) if denom else 0.0
 
-    with open(snakemake.log[0], "w") as f:
+    with open(snakemake.log[0], "w", encoding="utf-8") as f:
         f.write(
             f"Successfully aggregated {n_barcodes} barcodes "
             f"({n_nonzero} with >=1 miRNA, "
@@ -153,8 +165,9 @@ try:
         f.write(f"Sparsity: {sparsity:.2%}\n")
 
 except Exception as e:
-    with open(snakemake.log[0], "w") as f:
+    with open(snakemake.log[0], "w", encoding="utf-8") as f:
         f.write(f"ERROR: {str(e)}\n")
         import traceback
+
         f.write(traceback.format_exc())
     raise

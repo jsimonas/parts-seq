@@ -10,7 +10,7 @@ merged_dir = snakemake.output.merged_dir
 marker = snakemake.output.marker
 log_file = snakemake.log[0]
 
-with open(log_file, "w") as log_handle:
+with open(log_file, "w", encoding="utf-8") as log_handle:
     try:
         if not os.path.isdir(fastq_dir):
             raise FileNotFoundError(
@@ -23,7 +23,9 @@ with open(log_file, "w") as log_handle:
 
         bc_fastqs = sorted(glob.glob(os.path.join(fastq_dir, "*_bc.fastq.gz")))
         if not bc_fastqs:
-            raise ValueError("No *_bc.fastq.gz files found in fastq_dir: " + str(fastq_dir))
+            raise ValueError(
+                "No *_bc.fastq.gz files found in fastq_dir: " + str(fastq_dir)
+            )
 
         os.makedirs(merged_dir, exist_ok=True)
 
@@ -58,7 +60,7 @@ with open(log_file, "w") as log_handle:
 
             print("staged sample: " + sample, file=log_handle)
 
-        with open(marker, "w"):
+        with open(marker, "w", encoding="utf-8"):
             pass
     except Exception as exc:
         print(str(exc), file=log_handle)

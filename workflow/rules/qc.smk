@@ -27,9 +27,8 @@ rule fastqc:
 
 rule mirtrace:
     input:
-        trimmed_fastq=expand(
-            os.path.join(config["out_dir"], "trimmed/{sample}_cdna_trimmed.fastq.gz"),
-            sample=get_sample_ids,
+        trimmed_fastq=os.path.join(
+            config["out_dir"], "trimmed/{sample}_cdna_trimmed.fastq.gz"
         ),
     output:
         report_dir=directory(os.path.join(config["out_dir"], "mirtrace/{sample}")),
@@ -43,10 +42,13 @@ rule mirtrace:
     threads: config.get("threads", 4)
     shell:
         """
+        set -euo pipefail
+
         mirtrace qc \
             --species {params.species} \
             --output-dir {params.outbase} \
-            {input.trimmed_fastq}
+            {input.trimmed_fastq} \
+            &> {log}
         """
 
 
